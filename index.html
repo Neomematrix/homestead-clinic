@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Homestead Clinic</title><meta name="description" content="Fictional clinic intake and vaccination record accuracy demonstration."><link rel="icon" href="/homestead-clinic/favicon.svg?v=2">  <script type="module" crossorigin src="/homestead-clinic/assets/index-DJqh-2a5.js"></script>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Homestead Clinic</title><meta name="description" content="Fictional clinic intake and vaccination record accuracy demonstration."><link rel="icon" href="/homestead-clinic/favicon.svg?v=2">  <script type="module" crossorigin src="/homestead-clinic/assets/index-DJqh-2a5.js?v=clinic-route-2"></script>
   <link rel="stylesheet" crossorigin href="/homestead-clinic/assets/index-zX2DacBT.css">
 <style id="clinic-layout-repair">
 /* Responsive, non-overlapping controls. Fixes nested combobox input padding and heights. */
@@ -134,39 +134,29 @@
 })();
 </script><script id="clinic-browser-history-fix">
 (function(){
-  let current="home", ready=false, restoring=false;
-  const targets={home:".hospital-brand",intake:"#hospital-navigation button:nth-child(2)",patient:"#hospital-navigation button:nth-child(3)",details:"#hospital-navigation button:nth-child(3)",records:"#hospital-navigation button:nth-child(4)",accuracy:"#hospital-navigation button:nth-child(5)"};
-  function readTab(){
-    const root=document.querySelector(".app");
-    const name=root && Array.from(root.classList).find(c=>c.startsWith("workspace-"));
-    return name?name.slice(10):null;
-  }
-  function sync(){
-    const next=readTab();
-    if(!next)return;
-    if(!ready){
-      ready=true;current=next;
-      history.replaceState({...history.state,clinicTab:next},"",location.href);
-      return;
-    }
-    if(next===current)return;
-    current=next;
-    if(!restoring)history.pushState({...history.state,clinicTab:next},"",location.href);
-  }
-  window.addEventListener("popstate",function(e){
-    const target=e.state&&typeof e.state.clinicTab==="string"?e.state.clinicTab:"home";
-    const button=document.querySelector(targets[target]||targets.home);
-    if(button){
-      restoring=true;
-      current=target;
-      button.click();
-      setTimeout(function(){restoring=false;sync();},0);
-    }
-  });
-  document.addEventListener("DOMContentLoaded",function(){
-    new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
-    sync();
-  });
+ const pages=["home","intake","patient","records","details","accuracy"];
+ function route(){
+  const tab=location.hash.slice(1);
+  return pages.includes(tab)?tab:location.hash?"home":pages.includes(history.state?.clinicTab)?history.state.clinicTab:"home";
+ }
+ function address(tab){
+  const url=new URL(location.href);
+  url.hash=tab==="home"?"":tab;
+  return url;
+ }
+ let current=route();
+ history.replaceState({...history.state,clinicTab:current},"",address(current));
+ function sync(){
+  const root=document.querySelector(".app[class*='workspace-']");
+  const tab=pages.find(name=>root?.classList.contains("workspace-"+name));
+  if(!tab||tab===current)return;
+  current=tab;
+  history.pushState({...history.state,clinicTab:tab},"",address(tab));
+ }
+ window.addEventListener("popstate",()=>{
+  if(route()!==current)location.reload();
+ });
+ new MutationObserver(sync).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
 })();
 </script>
 <style id="clinic-intake-modernization">
