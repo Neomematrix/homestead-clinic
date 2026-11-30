@@ -207,20 +207,89 @@
 .workspace-intake .main-tabs{border-radius:13px;margin-bottom:22px}
 @media(max-width:700px){.workspace-intake .stepped-intake{padding:20px 17px}.workspace-intake .stepped-intake .form-grid{grid-template-columns:1fr;gap:16px}.workspace-intake .panel-head{padding:22px 18px}.workspace-intake .intake-progress{padding:17px 18px}.hospital-header nav .staff-link{padding-left:12px;margin-left:0}}
 </style>
+<style>
+.clinic-city-field{position:relative}
+.clinic-city-menu{position:absolute;top:100%;left:0;right:0;z-index:20;margin:4px 0 0;padding:4px;list-style:none;background:white;border:1px solid #cadbe9;border-radius:10px;box-shadow:0 6px 18px #16364a20;color:#244765;font-size:15px;font-weight:400}
+.clinic-city-menu li{cursor:pointer;padding:9px 12px;border-radius:6px}
+.clinic-city-menu li:hover,.clinic-city-menu li[aria-selected=true]{background:#edf5fa}
+</style>
 <script id="clinic-city-suggestions">
 (function(){
  const cities=["Atlanta","Alpharetta","Athens","Augusta","Ball Ground","Canton","Columbus","Cumming","Dallas","Decatur","Gainesville","Kennesaw","Marietta","Powder Springs","Roswell","Sandy Springs","Savannah","Smyrna","Woodstock","Miami","Homestead","Hialeah","Doral","Miami Beach","Fort Lauderdale","Hollywood","Pembroke Pines","Orlando","Tampa","Jacksonville","Tallahassee","West Palm Beach","Boca Raton","Naples","Fort Myers","New York","Los Angeles","Chicago","Houston","Phoenix","Philadelphia","San Antonio","San Diego","Austin","Charlotte","Nashville","Washington","Seattle","Boston","Denver","San Francisco","Las Vegas","Detroit","Portland","Baltimore","New Orleans"];
- function apply(){
-  if(!document.body)return;
-  let list=document.getElementById("clinic-city-options-live");
-  if(!list){list=document.createElement("datalist");list.id="clinic-city-options-live";cities.forEach(name=>{let option=document.createElement("option");option.value=name;list.appendChild(option)});document.body.appendChild(list)}
-  document.querySelectorAll(".stepped-intake label").forEach(label=>{
-   if(!/Administration city/i.test(label.textContent||""))return;
-   const input=label.querySelector("input");
-   if(input&&input.getAttribute("list")!=="clinic-city-options-live"){input.setAttribute("list","clinic-city-options-live");input.setAttribute("placeholder","Start typing a city");input.setAttribute("autocomplete","address-level2")}
+ const ready=new WeakSet();
+ function attach(input,label){
+  ready.add(input);
+  label.classList.add("clinic-city-field");
+  input.removeAttribute("list");
+  input.autocomplete="off";
+  input.placeholder="Start typing a city";
+  input.setAttribute("role","combobox");
+  input.setAttribute("aria-autocomplete","list");
+  const menu=document.createElement("ul");
+  menu.id="administration-city-matches";
+  menu.className="clinic-city-menu";
+  menu.setAttribute("role","listbox");
+  menu.setAttribute("aria-label","Matching cities");
+  let active=-1;
+  function close(){
+   menu.remove();active=-1;
+   input.setAttribute("aria-expanded","false");
+   input.removeAttribute("aria-controls");
+   input.removeAttribute("aria-activedescendant");
+  }
+  function choose(option){
+   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,option.textContent);
+   input.dispatchEvent(new Event("input",{bubbles:true}));
+   close();
+  }
+  close();
+  input.addEventListener("input",()=>{
+   close();
+   const query=input.value.trim().toLowerCase();
+   if(!query)return;
+   const matches=cities.filter(city=>city.toLowerCase().startsWith(query)).slice(0,5);
+   if(!matches.length)return;
+   menu.replaceChildren(...matches.map((city,i)=>{
+    const item=document.createElement("li");
+    item.id=menu.id+"-"+i;
+    item.setAttribute("role","option");
+    item.setAttribute("aria-selected","false");
+    item.textContent=city;
+    return item;
+   }));
+   label.append(menu);
+   input.setAttribute("aria-controls",menu.id);
+   input.setAttribute("aria-expanded","true");
+  });
+  menu.addEventListener("pointerdown",event=>event.preventDefault());
+  menu.addEventListener("click",event=>{
+   event.preventDefault();
+   const option=event.target.closest("li");
+   if(option)choose(option);
+  });
+  input.addEventListener("blur",close);
+  input.addEventListener("keydown",event=>{
+   if(!menu.isConnected)return;
+   if(event.key==="Escape"){event.preventDefault();close();return}
+   if(event.key==="Enter"&&active>=0){event.preventDefault();choose(menu.children[active]);return}
+   if(!["ArrowDown","ArrowUp"].includes(event.key))return;
+   event.preventDefault();
+   const options=Array.from(menu.children);
+   active=event.key==="ArrowDown"?Math.min(active+1,options.length-1):active<0?options.length-1:Math.max(0,active-1);
+   options.forEach((option,i)=>option.setAttribute("aria-selected",String(i===active)));
+   input.setAttribute("aria-activedescendant",options[active].id);
   });
  }
- document.addEventListener("DOMContentLoaded",()=>{apply();new MutationObserver(apply).observe(document.body,{childList:true,subtree:true})});
+ function apply(){
+  document.querySelectorAll(".stepped-intake label").forEach(label=>{
+   const input=label.querySelector("input");
+   if(input&&!ready.has(input)&&/Administration city/i.test(label.textContent))attach(input,label);
+  });
+ }
+ document.addEventListener("DOMContentLoaded",()=>{
+  apply();
+  new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});
+ });
 })();
 </script>
 <script id="clinic-friendly-patient-labels">
