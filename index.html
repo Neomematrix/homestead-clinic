@@ -505,4 +505,36 @@
   if(root)new MutationObserver(updateHero).observe(root,{childList:true,subtree:true});
  });
 })();
-</script></body></html>
+</script><style id="clinic-duplicate-modal-style">
+#clinic-duplicate-modal{border:1px solid #fecaca;border-radius:18px;padding:28px;width:min(440px,calc(100% - 40px));box-sizing:border-box;color:#172b40;background:#fff;box-shadow:0 20px 70px #10243b40}
+#clinic-duplicate-modal::backdrop{background:#10243b80}
+#clinic-duplicate-modal h2{font-size:22px;margin:12px 0 8px;color:#991b1b}
+#clinic-duplicate-modal p{font-size:15px;line-height:1.5;margin:0 0 22px}
+#clinic-duplicate-modal button{display:block;margin-left:auto;background:#a91d28;color:white;border:0;border-radius:9px;padding:11px 24px;font-weight:600;cursor:pointer}
+#clinic-duplicate-modal .duplicate-symbol{display:grid;place-items:center;background:#fee2e2;color:#b91c1c;border-radius:50%;width:44px;height:44px;font-size:26px;font-weight:bold}
+.notice[data-duplicate-modal]{display:none!important}
+</style>
+<script id="clinic-duplicate-modal-script">
+(function(){
+ let lastNotice=null,lastText="";
+ function scan(){
+  const notice=Array.from(document.querySelectorAll(".app .notice")).find(n=>/duplicate patient|email address is already registered|email already exists/i.test(n.textContent||""));
+  if(!notice){lastNotice=null;lastText="";return;}
+  notice.setAttribute("data-duplicate-modal","");
+  const text=notice.textContent.trim();
+  if(lastNotice===notice&&lastText===text)return;
+  lastNotice=notice;lastText=text;
+  let modal=document.getElementById("clinic-duplicate-modal");
+  if(!modal){
+   modal=document.createElement("dialog");modal.id="clinic-duplicate-modal";modal.setAttribute("aria-labelledby","clinic-duplicate-title");modal.setAttribute("aria-describedby","clinic-duplicate-description");
+   modal.innerHTML='<div class="duplicate-symbol" aria-hidden="true">!</div><h2 id="clinic-duplicate-title">Duplicate patient detected</h2><p id="clinic-duplicate-description"></p><button type="button">OK</button>';
+   modal.querySelector("button").addEventListener("click",()=>modal.close());
+   document.body.appendChild(modal);
+  }
+  modal.querySelector("p").textContent=text;
+  if(!modal.open)modal.showModal();
+ }
+ document.addEventListener("DOMContentLoaded",()=>{new MutationObserver(scan).observe(document.getElementById("root")||document.body,{childList:true,subtree:true,characterData:true});scan();});
+})();
+</script>
+</body></html>
