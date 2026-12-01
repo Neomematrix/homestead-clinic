@@ -20,14 +20,14 @@
   });
  }
  document.addEventListener("DOMContentLoaded",()=>{
-  const warning=document.createElement("aside");warning.id="clinic-public-demo-notice";warning.setAttribute("role","note");
+  const warning=document.createElement("div");warning.id="clinic-public-demo-notice";warning.setAttribute("role","note");
   warning.textContent="Public classroom demonstration — records are shared with all visitors. Use fictional patient information only.";
   document.body.prepend(warning);
   new MutationObserver(update).observe(document.getElementById("root")||document.body,{subtree:true,childList:true});update();
  });
 })();
 </script>
-<style id="clinic-public-demo-notice-style">#clinic-public-demo-notice{background:#fff4d5;color:#5b3900;text-align:center;font:600 13px/1.4 system-ui;padding:8px 16px;box-sizing:border-box}</style>
+<style id="clinic-public-demo-notice-style">#clinic-public-demo-notice{position:static!important;display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-width:none!important;inset:auto!important;float:none!important;flex:none!important;background:#fff4d5;color:#5b3900;text-align:center;font:600 13px/1.4 system-ui;padding:8px 16px;box-sizing:border-box}</style>
 <script type="module" crossorigin src="/homestead-clinic/assets/index-BXR4utvN.js"></script>
   <link rel="stylesheet" crossorigin href="/homestead-clinic/assets/index-DLuxauBT.css">
 <style id="clinic-layout-repair">
