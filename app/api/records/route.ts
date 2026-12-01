@@ -1,4 +1,4 @@
-import {listPatients,resolvePatient,patientStatements,samePatientIdentity} from "@/lib/patient-db";
+import {listPatients,resolvePatient,patientStatements,samePatientIdentity,samePatientEmail} from "@/lib/patient-db";
 import {db,recordStatement,normalize} from "@/lib/clinic-db";
 import {accuracyStatement} from "@/lib/accuracy-data";
 import {recordSchema} from "@/lib/clinic";
@@ -17,7 +17,7 @@ export async function POST(req:Request){try{
  const patients=await listPatients(w),creating=!payload.patientId;
  const existing=creating?undefined:patients.find(p=>p.patientId===payload.patientId);
  if(!creating&&(!existing||!samePatientIdentity(existing,parsed.data)))return Response.json({error:"The name and date of birth must match the selected patient."},{status:400});
- if(creating&&patients.some(p=>samePatientIdentity(p,parsed.data)))return duplicatePatient();
+ if(creating&&patients.some(p=>samePatientIdentity(p,parsed.data)||samePatientEmail(p,parsed.data)))return duplicatePatient();
  // Vaccination entry is not a patient-edit operation. Reject stale/changed
  // details rather than silently discarding edits or overwriting the profile.
  const details=["gender","homeAddress","phone","email","needs","insurance"] as const;
