@@ -1,6 +1,6 @@
 import {db} from "@/lib/clinic-db";
 import {contactSchema,patientSchema} from "@/lib/clinic";
-import {listPatients,resolvePatient,patientStatements,samePatientIdentity} from "@/lib/patient-db";
+import {listPatients,resolvePatient,patientStatements,samePatientIdentity,samePatientEmail} from "@/lib/patient-db";
 import {workspace} from "@/app/api/records/route";
 const duplicate=()=>Response.json({error:"Duplicate patient record already exists.",code:"DUPLICATE_PATIENT"},{status:409});
 export async function POST(req:Request){
@@ -11,7 +11,7 @@ export async function POST(req:Request){
    if(!existing)return Response.json({error:"Choose an existing patient to edit."},{status:404});
    const parsed=patientSchema.safeParse(payload);
    if(!parsed.success)return Response.json({error:parsed.error.issues.map(issue=>`${issue.path.join(" ")}: ${issue.message}`).join("; ")},{status:400});
-   if((await listPatients(w)).some(r=>r.patientId!==existing.patientId&&samePatientIdentity(r,parsed.data)))return duplicate();
+   if((await listPatients(w)).some(r=>r.patientId!==existing.patientId&&(samePatientIdentity(r,parsed.data)||samePatientEmail(r,parsed.data))))return duplicate();
    const patientId=existing.patientId,patient={...parsed.data,name:parsed.data.firstName+" "+parsed.data.lastName,patientId};
    await db().batch(patientStatements(w,patient,false,existing));
    return Response.json({ok:true,patientId,patient});
@@ -27,7 +27,7 @@ export async function POST(req:Request){
   if(!parsed.success)return Response.json({error:parsed.error.issues.map(issue=>`${issue.path.join(" ")}: ${issue.message}`).join("; ")},{status:400});
   const data=parsed.data,name=data.firstName+" "+data.lastName;
   const creating=payload.firstName!==undefined;
-  if(creating&&(await listPatients(w)).some(existing=>samePatientIdentity(existing,data)))return duplicate();
+  if(creating&&(await listPatients(w)).some(existing=>(samePatientIdentity(existing,data)||samePatientEmail(existing,data))))return duplicate();
   const patientId=await resolvePatient(w,name,data.dob,payload.patientId);
   const patient={...data,name,patientId};
   await db().batch(patientStatements(w,patient,creating));
