@@ -599,4 +599,20 @@
  document.addEventListener("DOMContentLoaded",()=>{new MutationObserver(sync).observe(document.getElementById("root")||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["value","disabled","readonly"]});sync();});
 })();
 </script>
+<script id="clinic-phone-format">
+(function(){
+ function isPhone(el){return el instanceof HTMLInputElement&&(el.type==="tel"||/^Phone number$/i.test(el.closest("label")?.childNodes[0]?.textContent?.trim()||""));}
+ function format(value){const d=value.replace(/\D/g,"").slice(0,10);return d.length<=3?d:d.length<=6?d.slice(0,3)+"-"+d.slice(3):d.slice(0,3)+"-"+d.slice(3,6)+"-"+d.slice(6);}
+ document.addEventListener("input",function(e){
+  const el=e.target;if(!isPhone(el)||e.isComposing)return;
+  const pos=el.selectionStart??el.value.length, digits=el.value.slice(0,pos).replace(/\D/g,"").length;
+  const next=format(el.value);if(el.value===next)return;
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(el,next);
+  let cursor=0,count=0;while(cursor<next.length&&count<digits){if(/\d/.test(next[cursor]))count++;cursor++;}
+  try{el.setSelectionRange(cursor,cursor);}catch{}
+ },true);
+ function setup(){document.querySelectorAll(".app input").forEach(el=>{if(!isPhone(el)||el.dataset.clinicPhoneFormat)return;el.dataset.clinicPhoneFormat="1";el.inputMode="tel";el.placeholder="404-234-2343";});}
+ document.addEventListener("DOMContentLoaded",()=>{setup();new MutationObserver(setup).observe(document.getElementById("root")||document.body,{childList:true,subtree:true});});
+})();
+</script>
 </body></html>
