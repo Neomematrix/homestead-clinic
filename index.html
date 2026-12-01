@@ -616,4 +616,21 @@
  document.addEventListener("DOMContentLoaded",()=>{setup();new MutationObserver(setup).observe(document.getElementById("root")||document.body,{childList:true,subtree:true});});
 })();
 </script>
+<script id="clinic-current-administration-date">
+(function(){
+ function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+ function sync(){
+  document.querySelectorAll('.app input[type="date"]').forEach(input=>{
+   if(!/^Administration date$/i.test(input.closest("label")?.childNodes[0]?.textContent?.trim()||""))return;
+   const value=today();
+   if(input.value!==value){
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,value);
+    input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));
+   }
+   input.readOnly=true;input.setAttribute("aria-description","Automatically set to today's local date");
+  });
+ }
+ document.addEventListener("DOMContentLoaded",()=>{new MutationObserver(sync).observe(document.getElementById("root")||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["value"]});sync();setInterval(sync,60000);});
+})();
+</script>
 </body></html>
