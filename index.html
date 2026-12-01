@@ -1,4 +1,34 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Homestead Clinic</title><meta name="description" content="Fictional clinic intake and vaccination record accuracy demonstration."><link rel="icon" href="/homestead-clinic/favicon.svg?v=2">  <script type="module" crossorigin src="/homestead-clinic/assets/index-BXR4utvN.js"></script>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Homestead Clinic</title><meta name="description" content="Fictional clinic intake and vaccination record accuracy demonstration."><link rel="icon" href="/homestead-clinic/favicon.svg?v=2">  <script id="clinic-public-demo-workspace">
+(function(){
+ const demoKey="b6fb57dd-38e4-4d3c-a6d9-f11b8a7a9e02";
+ const original=window.fetch.bind(window);
+ window.fetch=function(input,init){
+  const url=new URL(typeof input==="string"?input:input instanceof URL?input.href:input.url,location.href);
+  if(url.origin==="https://clinic-record-accuracy.kyle-george-1801.chatgpt.site"&&url.pathname.startsWith("/api/github/")){
+   const headers=new Headers(init?.headers||(input instanceof Request?input.headers:undefined));
+   headers.set("X-Clinic-Demo-Key",demoKey);
+   return original(input,{...init,headers});
+  }
+  return original(input,init);
+ };
+ function update(){
+  document.querySelectorAll(".app .panel").forEach(panel=>{
+   const heading=panel.querySelector("h2");
+   if(heading?.textContent.trim()!=="Team workspace")return;
+   panel.hidden=true;
+   panel.style.setProperty("display","none","important");
+  });
+ }
+ document.addEventListener("DOMContentLoaded",()=>{
+  const warning=document.createElement("aside");warning.id="clinic-public-demo-notice";warning.setAttribute("role","note");
+  warning.textContent="Public classroom demonstration — records are shared with all visitors. Use fictional patient information only.";
+  document.body.prepend(warning);
+  new MutationObserver(update).observe(document.getElementById("root")||document.body,{subtree:true,childList:true});update();
+ });
+})();
+</script>
+<style id="clinic-public-demo-notice-style">#clinic-public-demo-notice{background:#fff4d5;color:#5b3900;text-align:center;font:600 13px/1.4 system-ui;padding:8px 16px;box-sizing:border-box}</style>
+<script type="module" crossorigin src="/homestead-clinic/assets/index-BXR4utvN.js"></script>
   <link rel="stylesheet" crossorigin href="/homestead-clinic/assets/index-DLuxauBT.css">
 <style id="clinic-layout-repair">
 /* Responsive, non-overlapping controls. Fixes nested combobox input padding and heights. */
