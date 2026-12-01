@@ -26,3 +26,8 @@ export function samePatientIdentity(existing:any,incoming:any){
  const last=existing.lastName||existing.name.trim().split(/\s+/).slice(1).join(" ");
  return clean(first)===clean(incoming.firstName)&&clean(last)===clean(incoming.lastName)&&clean(existing.dob)===clean(incoming.dob);
 }
+
+export function samePatientEmail(existing:any,incoming:any){
+ const email=String(incoming.email||"").trim().toLowerCase();
+ return !!email&&String(existing.email||"").trim().toLowerCase()===email;
+}
