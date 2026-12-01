@@ -135,28 +135,31 @@
 </script><script id="clinic-browser-history-fix">
 (function(){
  const pages=["home","intake","patient","records","details","accuracy"];
- function route(){
-  const tab=location.hash.slice(1);
-  return pages.includes(tab)?tab:location.hash?"home":pages.includes(history.state?.clinicTab)?history.state.clinicTab:"home";
- }
- function address(tab){
-  const url=new URL(location.href);
-  url.hash=tab==="home"?"":tab;
-  return url;
- }
- let current=route();
+ const valid=t=>pages.includes(t);
+ const route=()=>{const t=location.hash.slice(1);return valid(t)?t:location.hash?"home":valid(history.state?.clinicTab)?history.state.clinicTab:"home";};
+ const address=t=>{const u=new URL(location.href);u.hash=t==="home"?"":t;return u;};
+ const active=()=>{const root=document.querySelector(".app[class*='workspace-']");return pages.find(t=>root?.classList.contains("workspace-"+t));};
+ let current=route(),restoring=true,attempts=0;
  history.replaceState({...history.state,clinicTab:current},"",address(current));
- function sync(){
-  const root=document.querySelector(".app[class*='workspace-']");
-  const tab=pages.find(name=>root?.classList.contains("workspace-"+name));
-  if(!tab||tab===current)return;
-  current=tab;
-  history.pushState({...history.state,clinicTab:tab},"",address(tab));
+ function restore(){
+  if(!restoring)return;
+  if(active()===current){restoring=false;history.replaceState({...history.state,clinicTab:current},"",address(current));return;}
+  if(++attempts>80){restoring=false;return;}
+  if(active())window.dispatchEvent(new PopStateEvent("popstate",{state:{...history.state,clinicTab:current}}));
+  setTimeout(restore,50);
  }
- window.addEventListener("popstate",()=>{
-  if(route()!==current)location.reload();
+ function sync(){
+  if(restoring)return;
+  const tab=active();if(!tab||tab===current)return;
+  current=tab;
+  history.replaceState({...history.state,clinicTab:tab},"",address(tab));
+ }
+ window.addEventListener("popstate",e=>{
+  if(!e.isTrusted)return;
+  current=route();restoring=true;attempts=0;setTimeout(restore,0);
  });
  new MutationObserver(sync).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+ window.addEventListener("load",()=>setTimeout(restore,100),{once:true});
 })();
 </script>
 <style id="clinic-intake-modernization">
