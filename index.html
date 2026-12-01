@@ -570,4 +570,33 @@
  document.addEventListener("DOMContentLoaded",()=>{new MutationObserver(scan).observe(document.getElementById("root")||document.body,{childList:true,subtree:true,characterData:true});scan();});
 })();
 </script>
+<style id="clinic-gender-select-style">
+.app select.clinic-gender-select{appearance:auto!important;display:block;width:100%;min-height:48px;padding:10px 14px;border:1px solid #dce8f0;border-radius:11px;background:#fff;color:#173b55;font:inherit;box-sizing:border-box}
+.app input[data-clinic-gender-original]{display:none!important}
+</style>
+<script id="clinic-gender-select-script">
+(function(){
+ const choices=["","Male","Female","Other"];
+ function sync(){
+  document.querySelectorAll(".app label").forEach(label=>{
+   if(!/^Gender\s*(\(optional\))?$/i.test(Array.from(label.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim()))return;
+   const input=label.querySelector("input");if(!input)return;
+   let select=label.querySelector("select.clinic-gender-select");
+   if(!select){
+    select=document.createElement("select");select.className="clinic-gender-select";select.setAttribute("aria-label","Gender (optional)");
+    choices.forEach(v=>select.add(new Option(v||"Select gender (optional)",v)));
+    select.addEventListener("change",()=>{
+     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,select.value);
+     input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));
+    });
+    input.setAttribute("data-clinic-gender-original","");input.insertAdjacentElement("afterend",select);
+   }
+   const value=choices.find(v=>v.toLowerCase()===input.value.trim().toLowerCase())??"Other";
+   if(select.value!==value)select.value=value;
+   select.disabled=input.disabled||input.readOnly;
+  });
+ }
+ document.addEventListener("DOMContentLoaded",()=>{new MutationObserver(sync).observe(document.getElementById("root")||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["value","disabled","readonly"]});sync();});
+})();
+</script>
 </body></html>
